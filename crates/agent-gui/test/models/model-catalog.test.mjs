@@ -19,10 +19,12 @@ const MIN_MODELS_PER_PROVIDER = {
   moonshotai: 4,
   minimax: 5,
   stepfun: 4,
-  xiaomi: 4,
+  // Upstream (models.dev) replaced the mimo v2.x family with three v2.6 models (Nov 2026) and
+  // stripped Tencent Coding Plan down to tc-code-latest — mirror of the generator's SECTIONS minima.
+  xiaomi: 3,
   longcat: 1,
   alibaba: 40,
-  tencent: 4,
+  tencent: 1,
 };
 const PROVIDERS = Object.keys(MIN_MODELS_PER_PROVIDER);
 
@@ -87,8 +89,8 @@ test("openai catalog prefers Codex metadata and keeps models.dev supplements", (
   // output supplement) = 400K.
   for (const modelId of [
     "gpt-5.2",
-    "gpt-5.4",
     "gpt-5.4-mini",
+    "gpt-5.4-nano",
     "gpt-5.5",
     "gpt-5.6-luna",
     "gpt-5.6-sol",
@@ -108,8 +110,10 @@ test("openai catalog prefers Codex metadata and keeps models.dev supplements", (
     off: true,
   });
 
-  // gpt-5.6 is not a same-id Codex catalog entry; models.dev-only entries stay
-  // available as supplements instead of inheriting another model's metadata.
+  // gpt-5.4 (dropped from codex models.json in Dec 2026) and gpt-5.6 are not same-id Codex
+  // catalog entries; models.dev-only entries stay available as supplements instead of
+  // inheriting another model's metadata.
+  assert.equal(catalog.findCatalogModel("codex", "gpt-5.4")?.contextWindow, 1_050_000);
   assert.equal(catalog.findCatalogModel("codex", "gpt-5.6")?.contextWindow, 1_050_000);
 });
 
@@ -165,7 +169,7 @@ test("findCatalogModel resolves exact and decorated ids across providers", () =>
   assert.equal(catalog.findCatalogModel("xai", "GROK-4.5")?.id, "grok-4.5");
   assert.equal(catalog.findCatalogModel("claude_code", "claude-sonnet-4-6[1m]")?.id, "claude-sonnet-4-6");
   assert.equal(catalog.findCatalogModel("claude_code", "claude-sonnet-4-6@v1")?.id, "claude-sonnet-4-6");
-  assert.equal(catalog.findCatalogModel("codex", "gpt-5")?.id, "gpt-5");
+  assert.equal(catalog.findCatalogModel("codex", "gpt-5.2")?.id, "gpt-5.2");
   assert.equal(catalog.findCatalogModel("codex", "model-not-in-catalog"), undefined);
   assert.equal(catalog.findCatalogModel("gemini", ""), undefined);
   assert.equal(catalog.findCatalogModel("gemini", undefined), undefined);

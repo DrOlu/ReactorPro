@@ -221,13 +221,14 @@ test("Effective limit: adaptive generations keep 1M, older generations clamp bac
     contextWindow: 1_000_000,
     maxOutputToken: 128_000,
   });
-  // Anthropic retired the context-1m beta for sonnet-4/4.5 as of 2026-04-30; the catalog's 1M is a historical value.
-  assert.deepEqual(anthropicModels.resolveAnthropicKnownModelLimits("claude-sonnet-4-5"), {
+  // Non-adaptive older generation (claude-opus-4-5 is the last one still listed upstream) stays
+  // at the standard 200K window, and an explicit [1m] on a relay endpoint goes through as 1M.
+  assert.deepEqual(anthropicModels.resolveAnthropicKnownModelLimits("claude-opus-4-5"), {
     contextWindow: 200_000,
     maxOutputToken: 64_000,
   });
   assert.deepEqual(
-    anthropicModels.resolveAnthropicKnownModelLimits("claude-sonnet-4-5[1m]", "https://relay.example.com/v1"),
+    anthropicModels.resolveAnthropicKnownModelLimits("claude-opus-4-5[1m]", "https://relay.example.com/v1"),
     {
       contextWindow: 1_000_000,
       maxOutputToken: 64_000,

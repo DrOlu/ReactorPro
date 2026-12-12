@@ -78,8 +78,8 @@ test("codex provider normalization strips route suffixes and keeps only configur
     type: "codex",
     baseUrl: " https://api.openai.com/v1/responses/ ",
     apiKey: " key ",
-    models: [" gpt-5 ", "gpt-5", { id: "gpt-5-mini", contextWindow: "64000", maxTokens: "4096" }],
-    activeModels: ["missing", "gpt-5", "gpt-5"],
+    models: [" gpt-5.2 ", "gpt-5.2", { id: "gpt-5-mini", contextWindow: "64000", maxTokens: "4096" }],
+    activeModels: ["missing", "gpt-5.2", "gpt-5.2"],
     requestFormat: "not-valid",
     reasoning: "xhigh",
     promptCachingEnabled: true,
@@ -94,10 +94,10 @@ test("codex provider normalization strips route suffixes and keeps only configur
   assert.equal(provider.promptCachingEnabled, true);
   assert.equal(provider.promptCacheHintMode, "auto");
   assert.equal(provider.nativeWebSearchEnabled, false);
-  assert.deepEqual(provider.activeModels, ["gpt-5"]);
+  assert.deepEqual(provider.activeModels, ["gpt-5.2"]);
   assert.deepEqual(
     provider.models.map((model) => model.id),
-    ["gpt-5", "gpt-5-mini"],
+    ["gpt-5.2", "gpt-5-mini"],
   );
   assert.equal(provider.models[0].contextWindow, 400_000);
   assert.equal(provider.models[0].maxOutputToken, 128_000);
@@ -315,8 +315,8 @@ test("DeepSeek provider normalization keeps native routing and native search", (
   assert.equal(provider.promptCachingEnabled, false);
   assert.equal(provider.promptCacheHintMode, undefined);
   assert.equal(provider.nativeWebSearchEnabled, true);
-  assert.equal(provider.models[0].contextWindow, 1_000_000);
-  assert.equal(provider.models[0].maxOutputToken, 384_000);
+  assert.equal(provider.models[0].contextWindow, 1_048_576);
+  assert.equal(provider.models[0].maxOutputToken, 393_216);
 });
 
 test("legacy Codex-group DeepSeek configs stay untouched — migration is user-driven", () => {
@@ -2862,9 +2862,6 @@ test("degenerate catalog limits (output == context window) are clamped in the sn
   const grok45 = settings.getProviderModelDefaults("xai", "grok-4.5");
   assert.equal(grok45.contextWindow, 500_000);
   assert.equal(grok45.maxOutputToken, 32_000);
-  const grokBuild = settings.getProviderModelDefaults("xai", "grok-build-0.1");
-  assert.equal(grokBuild.contextWindow, 256_000);
-  assert.equal(grokBuild.maxOutputToken, 32_000);
   // Non-degenerate entries pass through as-is (grok-4.3 = 1M/30K).
   const grok43 = settings.getProviderModelDefaults("xai", "grok-4.3");
   assert.equal(grok43.contextWindow, 1_000_000);
@@ -2895,10 +2892,10 @@ test("cross-provider models resolve real catalog limits instead of provider fall
     "claude_code",
     "deepseek-v4-flash",
   );
-  assert.equal(deepseekUnderClaude.contextWindow, 1_000_000);
-  assert.equal(deepseekUnderClaude.maxOutputToken, 384_000);
+  assert.equal(deepseekUnderClaude.contextWindow, 1_048_576);
+  assert.equal(deepseekUnderClaude.maxOutputToken, 393_216);
   const glmUnderCodex = settings.getProviderModelDefaults("codex", "glm-4.7");
-  assert.equal(glmUnderCodex.contextWindow, 204_800);
+  assert.equal(glmUnderCodex.contextWindow, 202_752);
   assert.equal(glmUnderCodex.maxOutputToken, 131_072);
   // Mixed-case catalog id (MiniMax-M2.1): a lowercase config hits via the indexed lowercase alias.
   assert.equal(settings.getProviderModelDefaults("codex", "minimax-m2.1").contextWindow, 204_800);

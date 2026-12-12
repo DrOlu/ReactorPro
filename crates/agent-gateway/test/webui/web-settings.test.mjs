@@ -1808,21 +1808,21 @@ test("xai model limits use the generated catalog without changing thinking detec
 });
 
 test("xai thinking levels come from the catalog per model, thinking always on", () => {
-  // Levels are differentiated per model (catalog ground truth): grok-4.5 has only
-  // low/medium/high; grok-4.20-multi-agent-0309 declares up to xhigh. xai thinking is always on
+  // Levels are differentiated per model (catalog ground truth): grok-4.5 declares low..xhigh,
+  // while the grok-4.20 batch models declare no level ladder at all. xai thinking is always on
   // (wire cannot express off), so the catalog's off declaration does not apply to the xai provider.
   assert.deepEqual(settings.getKnownModelThinkingLevels("xai", "grok-4.5"), [
     "low",
     "medium",
     "high",
+    "xhigh",
   ]);
   assert.equal(settings.isThinkingAlwaysOnForModel("xai", "grok-4.5"), true);
-  const multiAgent = settings.getKnownModelThinkingLevels("xai", "grok-4.20-multi-agent-0309");
-  assert.ok(multiAgent.includes("xhigh"));
+  assert.deepEqual(settings.getKnownModelThinkingLevels("xai", "grok-4.20-0309-reasoning"), []);
   assert.equal(settings.isThinkingAlwaysOnForModel("xai", "grok-4.3"), true);
-  // Clamping path: xhigh beyond grok-4.5's level table is pressed back to the default high.
+  // Clamping path: max beyond grok-4.5's level table is pressed back to the default high.
   const clamped = settings.normalizeChatRuntimeControlsForProvider(
-    { reasoning: "xhigh", reasoningByProvider: { xai: "xhigh" } },
+    { reasoning: "max", reasoningByProvider: { xai: "max" } },
     { providerId: "xai", modelId: "grok-4.5" },
   );
   assert.equal(clamped.reasoning, "high");

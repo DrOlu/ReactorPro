@@ -32,7 +32,7 @@ test("web thinking wrappers delegate to the shared resolver", () => {
   ]);
   assert.equal(settings.isThinkingAlwaysOnForModel("claude_code", "claude-sonnet-4-6"), false);
   assert.equal(settings.isThinkingAlwaysOnForModel("xai", "grok-4.5"), true);
-  assert.equal(settings.isThinkingAlwaysOnForModel("codex", "gpt-5"), true);
+  assert.equal(settings.isThinkingAlwaysOnForModel("codex", "gpt-5.2-pro"), true);
   assert.deepEqual(settings.getKnownModelThinkingLevels("codex", "gpt-4o"), []);
   // The V4 Responses model of the DeepSeek official provider: low/high/max, with thinking toggleable.
   assert.deepEqual(settings.getKnownModelThinkingLevels("deepseek", "deepseek-v4-flash"), [
