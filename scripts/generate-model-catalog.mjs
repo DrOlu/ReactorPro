@@ -89,7 +89,13 @@ const SECTIONS = [
 // which would otherwise silently strip modality data from every entry.
 const SENTINELS = [
   { section: "anthropic", id: "claude-sonnet-4-6", level: "high", off: true, inputModality: "image" },
-  { section: "openai", id: "gpt-5", level: "minimal" },
+  // models.dev removed gpt-5 (2026-12): the ladder it carried — effort "minimal"
+  // — is gone from the openai section entirely (upstream now folds that tier
+  // into "none", which normalizeThinking maps to thinking.off, not a level).
+  // The oldest still-published GPT-5 line model canaries the models.dev-only
+  // supplement path instead; level + off assert the effort ladder and the
+  // none→off mapping that replaced the old minimal assertion.
+  { section: "openai", id: "gpt-5.2", level: "high", off: true },
   // 272k Codex input budget + 128k models.dev output = 400k total window.
   // Fails when either upstream changes semantics or Codex lifts the default
   // session budget — both require re-evaluating the merge conversion above.
